@@ -592,6 +592,9 @@ export const GalleryApp = clientEntry(
               </button>
             </h1>
             <div class="buttons">
+              <a id="demos" href={routes.lab.href()}>
+                Demos
+              </a>
               <button id="audio" type="button" aria-pressed="false" aria-label="Ambient sound">
                 <span class="wave" aria-hidden="true">
                   <i></i>
@@ -730,7 +733,7 @@ export const GalleryApp = clientEntry(
               note.
             </p>
             <p>
-              <a href={routes.lab.href()}>Try your own 3D model in the Model Lab ↗</a>
+              <a href={routes.lab.href()}>Try your own 3D model in Demos ↗</a>
             </p>
             <small>
               Arrow keys to orbit · + / − to zoom · Enter to pulse

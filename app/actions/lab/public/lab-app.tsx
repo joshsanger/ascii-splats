@@ -591,11 +591,12 @@ export const LabApp = clientEntry(
       return (
         <>
           <header>
-            <a href={routes.home.href()} title="Gallery">
+            <a id="gallery" href={routes.home.href()} aria-label="Back to the ASCII Splats gallery">
+              <span aria-hidden="true">←</span>
               <img src="/ascii-splats.svg" alt="" width={30} height={30} />
               ASCII Splats
             </a>
-            <span>Model lab</span>
+            <h1>Demos</h1>
             <a id="cinema" href={routes.cinema.href()} title="Slow Burn and Night Express">
               Motion studies ↗
             </a>

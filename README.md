@@ -4,7 +4,7 @@ A 3D drawing tool where every brushstroke is a character. Orbit a scene or model
 
 ![Four ASCII Splats scenes: Nightbloom's pink flower, Solar Tide's sunset, Borealis's snowbound cabin, and Night Express's steam locomotive](docs/gallery.webp)
 
-[Live gallery](https://ascii-splats.vercel.app/) · [Model lab](https://ascii-splats.vercel.app/lab) · [Run locally](#run-the-gallery) · [Try your own model](#try-your-own-model) · [Use the library](#use-the-library)
+[Live gallery](https://ascii-splats.vercel.app/) · [Demos](https://ascii-splats.vercel.app/lab) · [Run locally](#run-the-gallery) · [Try your own model](#try-your-own-model) · [Use the library](#use-the-library)
 
 ## Run the gallery
 
@@ -31,7 +31,7 @@ The Remix 3 server serves `/`, `/lab`, and `/cinema` along with fingerprinted `/
 
 ## Try your own model
 
-Open [`/lab`](https://ascii-splats.vercel.app/lab) (or `http://localhost:44100/lab` locally). The **model lab** converts mesh surfaces to glyphs rather than recreating the authored gallery scenes. It opens on the lion. Drag the divider to compare the gray reference mesh with the ink. Switch to **Splats** and zoom in, or turn **ASCII mix** down to zero to see the Gaussian shapes. Try **Spin** or drag to orbit. Click or tap the splats, or focus the canvas and press Enter, to send a ripple through the ink. Drags and pinches don't trigger a ripple.
+Choose **Demos** in the gallery or open [`/lab`](https://ascii-splats.vercel.app/lab) directly (`http://localhost:44100/lab` locally). The demo viewer converts mesh surfaces to glyphs rather than recreating the authored gallery scenes. It opens on the lion. Drag the divider to compare the gray reference mesh with the ink. Switch to **Splats** and zoom in, or turn **ASCII mix** down to zero to see the Gaussian shapes. Try **Spin** or drag to orbit. Click or tap the splats, or focus the canvas and press Enter, to send a ripple through the ink. Drags and pinches don't trigger a ripple.
 
 ![A frame of the running fox and the carved horse statue rendered as ASCII splats](docs/models.webp)
 

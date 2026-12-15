@@ -16,7 +16,7 @@ export function LabPage(handle: Handle<LabPageProps>) {
 
     return (
       <Document
-        title="Model Lab · ASCII Splats"
+        title="Demos · ASCII Splats"
         scriptEntry={scriptEntry}
         stylesheetHref={stylesheetHref}
         head={
@@ -28,7 +28,7 @@ export function LabPage(handle: Handle<LabPageProps>) {
             />
             <meta property="og:type" content="website" />
             <meta property="og:url" content="https://ascii-splats.vercel.app/lab" />
-            <meta property="og:title" content="Model Lab · ASCII Splats" />
+            <meta property="og:title" content="Demos · ASCII Splats" />
             <meta
               property="og:description"
               content="Convert 3D models (GLB, OBJ, STL, or .asplat) into interactive 3D ASCII Gaussian splats in your browser."

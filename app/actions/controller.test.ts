@@ -13,7 +13,7 @@ describe('root controller', () => {
     let html = await response.text()
     assert.match(html, /data-entry="nightbloom"/)
     assert.match(html, /ASCII Splats/)
-    assert.match(html, /href="\/lab"/)
+    assert.match(html, /<a id="demos" href="\/lab">\s*Demos\s*<\/a>/)
   })
 
   it('GET /?scene=borealis selects Borealis during SSR', async () => {
@@ -25,13 +25,15 @@ describe('root controller', () => {
     assert.match(html, /Borealis/)
   })
 
-  it('GET /lab renders the Model Lab', async () => {
+  it('GET /lab renders Demos and links back to the gallery', async () => {
     let response = await router.fetch(new URL(routes.lab.href(), 'http://localhost'))
 
     assert.equal(response.status, 200)
     assert.match(response.headers.get('Content-Type') ?? '', /text\/html/)
     let html = await response.text()
-    assert.match(html, /Model Lab · ASCII Splats/)
+    assert.match(html, /Demos · ASCII Splats/)
+    assert.match(html, /<h1>Demos<\/h1>/)
+    assert.match(html, /<a id="gallery" href="\/" aria-label="Back to the ASCII Splats gallery">/)
     assert.match(html, /Lion head/)
     assert.match(html, /Save \.asplat/)
   })

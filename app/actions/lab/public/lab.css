@@ -43,9 +43,20 @@ a {
   font-weight: 610;
   letter-spacing: -0.04em;
 }
-header span {
+#gallery {
+  white-space: nowrap;
+}
+#gallery span {
+  color: var(--accent);
+}
+#gallery:hover {
+  color: var(--accent);
+}
+header h1 {
+  margin: 0;
   border-left: 1px solid var(--rule);
   padding-left: 12px;
+  font: inherit;
 }
 button,
 select {
@@ -252,14 +263,13 @@ output {
 #status {
   color: #bfc8dc;
 }
-@media (max-width: 850px) {
-  header span {
-    display: none;
-  }
-}
-@media (max-width: 790px) {
+@media (max-width: 900px) {
   #cinema {
+    order: 5;
     font-size: 12px;
+  }
+  header h1 {
+    padding-left: 6px;
   }
   header {
     gap: 6px;
@@ -301,7 +311,6 @@ output {
   #tools select {
     max-width: 135px;
   }
-  header span,
   #meta span + span {
     display: none;
   }
@@ -323,5 +332,15 @@ output {
   }
   #meta {
     margin: 4px 0 0;
+  }
+}
+@media (max-width: 365px) {
+  #gallery {
+    font-size: 13px;
+    gap: 4px;
+  }
+  #gallery img {
+    width: 24px;
+    height: 24px;
   }
 }
