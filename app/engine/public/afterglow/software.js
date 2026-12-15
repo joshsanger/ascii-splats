@@ -2,7 +2,7 @@
 // back-to-front order; approximate the projected ellipses with cached sprites.
 import { splatAtlas, letterCount } from './glyphs.js';
 import { sun, sunDrop } from './field.js';
-import { worldOrder, trackRadius as R } from '../cinema/world.js';
+import { distanceAt, worldOrder, trackRadius as R } from '../cinema/world.js';
 
 function smoothstep(start, end, value) {
   const u = Math.max(0, Math.min(1, (value - start) / (end - start)));
@@ -104,20 +104,16 @@ export function software(canvas) {
     width = canvas.width = Math.round(canvas.clientWidth * ratio);
     height = canvas.height = Math.round(canvas.clientHeight * ratio);
   }
-  function draw({
-    yaw,
-    pitch,
-    dolly,
-    time,
-    opening = 1,
-    radius,
-    typeMix,
-    pulse,
-    palette,
-    scene,
-    camera,
-    study,
-  }) {
+  let lastPulse, hit;
+  function draw(state) {
+    // The gallery creates a new array on release. Replay the same projection
+    // once, nearest first, to find the sprite under the pointer.
+    if (state.pulse !== lastPulse && state.pulse[2] < 2.4) hit = project(state, true);
+    lastPulse = state.pulse;
+    project(state, false);
+  }
+  function project(state, picking) {
+    const { yaw, pitch, dolly, time, opening = 1, radius, typeMix, pulse, palette, scene, camera, study } = state;
     if (typeMix !== lastMix) {
       lastMix = typeMix;
       texture = sprites(typeMix, glyphs);
@@ -131,7 +127,7 @@ export function software(canvas) {
     const dist = (13 - dolly) * 0.74,
       pivot = dist + dolly;
     const focal = height * (camera?.focal ?? 1 + dolly * 0.043);
-    const travel = time * 2.86;
+    const travel = distanceAt(time);
     const ca = cos(travel / R),
       sa = sin(travel / R);
     const loop = (x, span) => x - span * Math.floor(x / span + 0.5);
@@ -155,9 +151,21 @@ export function software(canvas) {
     }
     skies[scene].forEach((color, i) => sky.addColorStop([0, 0.18, 0.31, 0.57, 1][i], color));
     ctx.fillStyle = sky;
-    ctx.fillRect(0, 0, width, height);
+    if (!picking) ctx.fillRect(0, 0, width, height);
     const order = sort?.(camera, time);
-    for (let j = 0; j < data.length / 16; j++) {
+    const count = data.length / 16;
+    const active = pulse[2] < 2.4 && !picking;
+    let origin = active && hit;
+    if (origin && hit.kind >= 40) {
+      const angle = distanceAt(time - hit.time) / R;
+      origin = {
+        ...hit,
+        x: cos(angle) * hit.x + sin(angle) * (hit.z - R),
+        z: R - sin(angle) * hit.x + cos(angle) * (hit.z - R),
+      };
+    }
+    for (let k = 0; k < count; k++) {
+      const j = picking ? count - 1 - k : k;
       const i = 16 * (order ? order[j] : j);
       let x = data[i],
         y = data[i + 1],
@@ -299,6 +307,9 @@ export function software(canvas) {
         y = x * sin(angle) + y * cos(angle);
         x = bx;
       }
+      const px = x,
+        py = y,
+        pz = z;
       if (camera) {
         x -= camera.eye[0];
         y -= camera.eye[1];
@@ -311,10 +322,17 @@ export function software(canvas) {
       const h = ((data[i + 7] * focal) / depth) * radius * 4.3,
         w = h * data[i + 15];
       if (Math.abs(u) > width / 2 + w || Math.abs(v) > height / 2 + h) continue;
-      if (pulse[2] < 2.4) {
-        const dx = u / height - pulse[0],
-          dy = v / height - pulse[1],
-          r = Math.hypot(dx, dy);
+      if (picking) {
+        const dx = (u - pulse[0] * height) / w,
+          dy = (v - pulse[1] * height) / h;
+        if (reveal * data[i + 11] * Math.exp(-9 * (dx * dx + dy * dy)) >= 0.16)
+          return { x: px, y: py, z: pz, kind, time, scale: focal / (height * depth) };
+        continue;
+      }
+      if (active) {
+        const r = origin
+          ? Math.hypot(px - origin.x, py - origin.y, pz - origin.z) * origin.scale
+          : Math.hypot(u / height - pulse[0], v / height - pulse[1]);
         const amount = height * Math.exp(-(((r - pulse[2] * 0.52) * 17) ** 2) - pulse[2] * 1.48);
         u += amount * (seed - 0.5) * 0.11;
         v += amount * seed * 0.12;
@@ -360,6 +378,7 @@ export function software(canvas) {
   return {
     resize,
     upload(field, surround) {
+      lastPulse = null;
       sort = surround ? worldOrder(field, surround === 'train') : null;
       data = field;
     },

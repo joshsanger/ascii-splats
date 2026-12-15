@@ -4,6 +4,7 @@ import { worldOrder } from '../cinema/world.js';
 import { galleryBuffer } from './gallery-buffer.js';
 import { em, smoothAtlas } from './lettering.js';
 import vertex from './splat.vert.js';
+import { pickFragment, pulseTarget, pulseVertex } from './pulse.js';
 import fragment from './splat.frag.js';
 import skyFragment from './sky.frag.js';
 import printFragment from './print.frag.js';
@@ -71,19 +72,36 @@ export function renderer(gl, { indexed = false } = {}) {
         : vertex;
     const fullscreen = `#version 300 es
       void main(){gl_Position=vec4(float(gl_VertexID%2)*4.-1.,float(gl_VertexID/2)*4.-1.,0.,1.);}`;
+    const vs = (world ? source.replace('#version 300 es', '#version 300 es\n#define WORLD') : source).replace(
+      '// @pulse',
+      pulseVertex,
+    );
     const field = program(
       gl,
-      world ? source.replace('#version 300 es', '#version 300 es\n#define WORLD') : source,
+      vs,
       study ? fragment.replace('#version 300 es', '#version 300 es\n#define STUDY') : fragment,
     );
     const sky = program(gl, fullscreen, study?.sky ?? skyFragment);
     const print = program(gl, fullscreen, study?.print ?? printFragment);
     gl.useProgram(field.handle);
     gl.uniform1i(field.uniforms.lettering, 1);
-    const result = { field, sky, print };
+    gl.uniform1i(field.uniforms.pulseHit, 5);
+    let picker;
+    const result = {
+      field,
+      sky,
+      print,
+      pick() {
+        const source = vs.replace('#version 300 es', '#version 300 es\n#define PICK');
+        return (picker ??= program(gl, source, pickFragment));
+      },
+    };
     passes.set(key, result);
     return result;
   }
+  const hit = pulseTarget(gl);
+  const empty = new Uint32Array(4);
+  let lastX, lastY, lastAge;
   const target = gl.createFramebuffer(),
     image = gl.createTexture();
   gl.bindTexture(gl.TEXTURE_2D, image);
@@ -147,6 +165,7 @@ export function renderer(gl, { indexed = false } = {}) {
   function upload(data, surround = null) {
     if (!indexed && current === data) return;
     current = data;
+    lastAge = Infinity;
     total = (indexed ? data.field : data).length / 16;
     if (gallery) {
       world = surround && worldOrder(data, surround === 'train');
@@ -178,7 +197,7 @@ export function renderer(gl, { indexed = false } = {}) {
     study = null,
     original = false,
   }) {
-    const { field, sky, print } = pipeline(study);
+    const { field, sky, print, pick } = pipeline(study);
     // Give close views more backing pixels. Hysteresis avoids repeatedly
     // reallocating the framebuffer around the transition on a trackpad.
     if (closeUp ? dolly < 0.45 : dolly > 1.3) {
@@ -204,33 +223,48 @@ export function renderer(gl, { indexed = false } = {}) {
       gl.uniform1f(u.focal, camera?.focal ?? 1 + dolly * 0.043);
       return u;
     }
-    gl.bindFramebuffer(gl.FRAMEBUFFER, target);
+    const drop = scene === 0 ? sunDrop(opening) : 0;
+    const ids = world?.(camera, time, gl.canvas.width / gl.canvas.height, radius);
+    function drawField(pass) {
+      gl.bindVertexArray(vao);
+      const u = use(pass);
+      if (indexed) indexed.bind(u, step, mix);
+      if (!indexed && !study) gl.uniform1i(u.enhanced, !original);
+      gl.uniform1i(u.letterCount, letterCount);
+      gl.uniform3fv(u.pulse, pulse);
+      gl.uniform1f(u.time, time);
+      gl.uniform1f(u.opening, opening);
+      gl.uniform1f(u.sunDrop, drop);
+      gl.uniform1f(u.radius, radius);
+      gl.uniform1f(u.typeMix, typeMix);
+      gl.uniform1f(u.focus, 1);
+      if (gallery) gallery.draw(u, count, ids, time);
+      else gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, count);
+    }
     gl.disable(gl.BLEND);
+    // Gallery, cinema and lab may mutate the same pulse array. Re-pick only
+    // when a new pulse starts, not when the camera or the animation moves.
+    const [x, y, age] = pulse;
+    if (age >= 0 && age < 2.4 && (age < lastAge || x !== lastX || y !== lastY)) {
+      gl.bindFramebuffer(gl.FRAMEBUFFER, hit);
+      gl.viewport(0, 0, 1, 1);
+      gl.clearBufferuiv(gl.COLOR, 0, empty);
+      drawField(pick());
+      gl.viewport(0, 0, gl.canvas.width, gl.canvas.height);
+    }
+    lastX = x;
+    lastY = y;
+    lastAge = age >= 0 ? age : Infinity;
+    gl.bindFramebuffer(gl.FRAMEBUFFER, target);
     gl.bindVertexArray(null);
     const bg = use(sky);
-    const drop = scene === 0 ? sunDrop(opening) : 0;
     gl.uniform3f(bg.sun, sun[0], sun[1] - drop, sun[2]);
     gl.uniform1i(bg.sceneId, scene);
     if (!study && !indexed) gl.uniform1i(bg.surround, !!world);
     gl.uniform1f(bg.time, time);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
     gl.enable(gl.BLEND);
-    gl.bindVertexArray(vao);
-    const u = use(field);
-    if (indexed) indexed.bind(u, step, mix);
-    if (!indexed && !study) gl.uniform1i(u.enhanced, !original);
-    gl.uniform1i(u.letterCount, letterCount);
-    gl.uniform3fv(u.pulse, pulse);
-    gl.uniform1f(u.time, time);
-    gl.uniform1f(u.opening, opening);
-    gl.uniform1f(u.sunDrop, drop);
-    gl.uniform1f(u.radius, radius);
-    gl.uniform1f(u.typeMix, typeMix);
-    gl.uniform1f(u.focus, 1);
-    if (gallery) {
-      const ids = world?.(camera, time, gl.canvas.width / gl.canvas.height, radius);
-      gallery.draw(u, count, ids, time);
-    } else gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, count);
+    drawField(field);
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     gl.disable(gl.BLEND);
     gl.bindVertexArray(null);
