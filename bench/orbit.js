@@ -1,8 +1,8 @@
 // CPU-only, not FPS. Compare the same depth buckets with/without gathering
 // sorted records into a second contiguous buffer for each camera angle.
-import { source } from '../src/lab/sources.js';
-import { triangles, sampleSurface } from '../src/lab/surface.js';
-import { depthBuckets, orbit } from '../src/lab/orbit.js';
+import { source } from '../app/engine/public/lab/sources.js';
+import { triangles, sampleSurface } from '../app/engine/public/lab/surface.js';
+import { depthBuckets, orbit } from '../app/engine/public/lab/orbit.js';
 
 const mesh = triangles(await source('teapot'));
 const views = Array.from({ length: 90 }, (_, i) => orbit((i * Math.PI) / 45, -0.26, 1, 1.6).view);

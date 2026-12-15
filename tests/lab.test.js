@@ -1,9 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { BoxGeometry, Mesh } from 'three';
-import { source, distanceMesh } from '../src/lab/sources.js';
-import { triangles, sampleSurface } from '../src/lab/surface.js';
-import { depthBuckets, orbit } from '../src/lab/orbit.js';
+import { source, distanceMesh } from '../app/engine/public/lab/sources.js';
+import { triangles, sampleSurface } from '../app/engine/public/lab/surface.js';
+import { depthBuckets, orbit } from '../app/engine/public/lab/orbit.js';
 
 const near = (a, b, epsilon = 1e-5) => assert(Math.abs(a - b) < epsilon, `${a} != ${b}`);
 

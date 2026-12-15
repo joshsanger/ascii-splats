@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { ember } from '../src/cinema/ember.js';
-import { express } from '../src/cinema/express.js';
+import { ember } from '../app/engine/public/cinema/ember.js';
+import { express } from '../app/engine/public/cinema/express.js';
 
 for (const build of [ember, express]) {
   test(`${build.name}: repeatable, finite instanced glyphs with valid material inputs`, () => {

@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 const { chromium } = await import(process.env.PLAYWRIGHT || 'playwright');
 const urls = process.argv.slice(2);
-if (!urls.length) urls.push('http://127.0.0.1:5173');
+if (!urls.length) urls.push('http://127.0.0.1:44100');
 const browser = await chromium.launch({ channel: 'chrome' });
 const manual = !!process.env.NO_FLOAT_LINEAR;
 let renderer;
@@ -19,12 +19,12 @@ try {
   for (const url of urls) {
     await page.goto(new URL('/playback.html', url).href);
     const device = await page.evaluate(async (manual) => {
-      const { createViewer } = await import('/src/lab/viewer.js');
-      const { fromFile, fromSDF } = await import('/src/lab/convert.js');
-      const { swimCycle } = await import('/src/lab/swim.js');
-      const { orbit, depthBuckets } = await import('/src/lab/orbit.js');
-      const { poseAt, poseStep, pairFields, morphInto } = await import('/src/lab/motion.js');
-      const { encode, decode } = await import('/src/lab/codec.js');
+      const { createViewer } = await import('/assets/app/engine/public/lab/viewer.js');
+      const { fromFile, fromSDF } = await import('/assets/app/engine/public/lab/convert.js');
+      const { swimCycle } = await import('/assets/app/engine/public/lab/swim.js');
+      const { orbit, depthBuckets } = await import('/assets/app/engine/public/lab/orbit.js');
+      const { poseAt, poseStep, pairFields, morphInto } = await import('/assets/app/engine/public/lab/motion.js');
+      const { encode, decode } = await import('/assets/app/engine/public/lab/codec.js');
       const canvas = document.querySelector('canvas');
       const gl = canvas.getContext('webgl2', { depth: true, alpha: false, antialias: false });
       const timer = gl.getExtension('EXT_disjoint_timer_query_webgl2');
@@ -53,7 +53,7 @@ try {
         return out;
       };
       window.measure = async ({ name, count, morph = false, split = 0 }) => {
-        const response = await fetch('/src/lab/models/' + name + '.glb');
+        const response = await fetch('/models/' + name + '.glb');
         if (!response.ok) throw Error(name);
         const file = new File([await response.blob()], name + '.glb');
         const asset = await fromFile(file, {

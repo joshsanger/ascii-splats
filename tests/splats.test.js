@@ -2,15 +2,15 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 import { DataTexture, Mesh, MeshBasicMaterial, PlaneGeometry } from 'three';
-import { encode, decode } from '../src/lab/codec.js';
-import { fromFile, fromMesh, fromSDF } from '../src/lab/convert.js';
-import { poseAt, pairFields, morphInto } from '../src/lab/motion.js';
-import { depthBuckets } from '../src/lab/orbit.js';
-import { swimCycle } from '../src/lab/swim.js';
+import { encode, decode } from '../app/engine/public/lab/codec.js';
+import { fromFile, fromMesh, fromSDF } from '../app/engine/public/lab/convert.js';
+import { poseAt, pairFields, morphInto } from '../app/engine/public/lab/motion.js';
+import { depthBuckets } from '../app/engine/public/lab/orbit.js';
+import { swimCycle } from '../app/engine/public/lab/swim.js';
 
 const sphere = (x, y, z) => Math.hypot(x, y, z) - 0.7;
 const example = async (name) =>
-  new File([await readFile(new URL(`../src/lab/models/${name}.glb`, import.meta.url))], `${name}.glb`);
+  new File([await readFile(new URL(`../public/models/${name}.glb`, import.meta.url))], `${name}.glb`);
 
 test('bundled sculptures and fish contain the expected geometry', async () => {
   for (const [name, faces] of [

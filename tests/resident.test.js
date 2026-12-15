@@ -1,12 +1,12 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { Mesh, PlaneGeometry } from 'three';
-import { encode, decode } from '../src/lab/codec.js';
-import { fromMesh, fromSDF } from '../src/lab/convert.js';
-import { morphInto, poseAt, poseStep } from '../src/lab/motion.js';
-import { depthBuckets, orbit } from '../src/lab/orbit.js';
-import { packRecords } from '../src/lab/packing.js';
-import { swimCycle } from '../src/lab/swim.js';
+import { encode, decode } from '../app/engine/public/lab/codec.js';
+import { fromMesh, fromSDF } from '../app/engine/public/lab/convert.js';
+import { morphInto, poseAt, poseStep } from '../app/engine/public/lab/motion.js';
+import { depthBuckets, orbit } from '../app/engine/public/lab/orbit.js';
+import { packRecords } from '../app/engine/public/lab/packing.js';
+import { swimCycle } from '../app/engine/public/lab/swim.js';
 
 const sphere = (count, options = {}) =>
   fromSDF((x, y, z) => Math.hypot(x, y, z) - 0.75, {

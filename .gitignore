@@ -12,7 +12,7 @@ dist/
 *.splat
 *.asplat
 lib/
-!src/lab/models/Fox.glb
-!src/lab/models/horse_statue_01.glb
-!src/lab/models/lion_head.glb
-!src/lab/models/fish.glb
+!public/models/Fox.glb
+!public/models/horse_statue_01.glb
+!public/models/lion_head.glb
+!public/models/fish.glb

@@ -3,23 +3,27 @@
   "private": true,
   "license": "MIT",
   "type": "module",
+  "engines": {
+    "node": ">=24.3.0"
+  },
   "scripts": {
-    "dev": "vite",
-    "start": "vite",
-    "lab": "vite --open /lab.html",
-    "test": "node --test tests/*.test.js",
+    "dev": "NODE_ENV=development node --watch --import remix/node-tsx server.ts",
+    "hmr": "NODE_ENV=development node hmr.ts",
+    "start": "NODE_ENV=production node --import remix/node-tsx server.ts",
+    "test": "NODE_ENV=test remix test && node --test tests/*.test.js",
+    "typecheck": "tsc --noEmit",
+    "bench:gallery": "node bench/gallery.js",
     "bench:orbit": "node bench/orbit.js",
     "bench:playback": "node bench/playback.js",
-    "build": "vite build",
-    "build:lib": "vite build --config vite.lib.config.js",
-    "preview": "vite preview"
+    "build:lib": "vite build --config vite.lib.config.js"
   },
   "dependencies": {
-    "@fontsource-variable/geist": "5.3.1"
+    "remix": "^3.4.0",
+    "three": "0.183.2"
   },
   "devDependencies": {
-    "isosurface": "1.0.0",
-    "three": "0.183.2",
+    "@types/node": "latest",
+    "typescript": "latest",
     "vite": "7.3.8"
   }
 }

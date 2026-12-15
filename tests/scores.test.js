@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { scenes, sceneOrder } from '../src/afterglow/library.js';
-import { scores } from '../src/afterglow/scores.js';
+import { scenes, sceneOrder } from '../app/engine/public/afterglow/library.js';
+import { scores } from '../app/engine/public/afterglow/scores.js';
 
 test('Nightbloom opens first and navigation visits every score once', () => {
   assert.equal(scenes[sceneOrder[0]][0], 'Nightbloom');
