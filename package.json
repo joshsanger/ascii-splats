@@ -1,0 +1,25 @@
+{
+  "name": "ascii-splats",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "start": "vite",
+    "lab": "vite --open /lab.html",
+    "test": "node --test tests/*.test.js",
+    "bench:orbit": "node bench/orbit.js",
+    "bench:playback": "node bench/playback.js",
+    "build": "vite build",
+    "build:lib": "vite build --config vite.lib.config.js",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@fontsource-variable/geist": "5.3.1"
+  },
+  "devDependencies": {
+    "isosurface": "1.0.0",
+    "three": "0.183.2",
+    "vite": "7.3.8"
+  }
+}

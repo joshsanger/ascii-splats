@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>Model Lab · ASCII Splats</title>
+    <link rel="icon" href="/favicon.svg" />
+    <link rel="stylesheet" href="/src/lab/style.css" />
+  </head>
+  <body>
+    <header>
+      <a href="/" title="Gallery"
+        ><img src="/ascii-splats.svg" alt="" width="30" height="30" />ASCII Splats</a
+      >
+      <span>Model lab</span>
+      <a id="cinema" href="/cinema.html" title="Slow Burn and Night Express">Motion studies ↗</a>
+      <select id="format" aria-label="Snapshot format and exported splat count">
+        <option value="share">Share &lt;1 MB</option>
+        <option value="lossless">Lossless</option>
+      </select>
+      <button id="save" disabled>Save .asplat</button>
+      <button id="open">＋ Open model</button>
+      <input hidden id="file" type="file" accept=".glb,.obj,.stl,.asplat" />
+    </header>
+    <main>
+      <canvas
+        tabindex="0"
+        aria-label="Model comparison. Drag or use arrows to orbit. Scroll or use plus and minus to zoom. Click the splats or press Enter to ripple."
+      ></canvas>
+      <div id="divider">
+        <input
+          id="split"
+          type="range"
+          min="0"
+          max="100"
+          value="45"
+          aria-label="Percentage showing the original mesh"
+        />
+      </div>
+      <div id="views" role="group" aria-label="View">
+        <button data-split="100">Mesh</button><button data-split="50" aria-pressed="true">Compare</button
+        ><button data-split="0">Splats</button>
+      </div>
+      <div id="controls">
+        <button id="spin" aria-pressed="false">Spin</button><button id="home">Reset view</button>
+      </div>
+      <div id="drop">Drop a GLB, OBJ, STL or .asplat</div>
+    </main>
+    <footer>
+      <section>
+        <label
+          >Source<select id="source">
+            <option value="lion">Lion head</option>
+          </select></label
+        >
+        <label
+          >Splats<select id="count">
+            <option value="12000">12,000</option>
+            <option value="36000">36,000</option>
+            <option selected value="72000">72,000</option>
+            <option value="144000">144,000</option>
+            <option value="250000">250,000</option>
+            <option value="1000000">1M · Stress test</option>
+          </select></label
+        >
+        <label
+          >ASCII mix <output for="mix">100%</output
+          ><input type="range" id="mix" min="0" max="100" value="100"
+        /></label>
+        <label
+          >Splat size <output for="size">100%</output
+          ><input type="range" id="size" min="30" max="180" value="100"
+        /></label>
+      </section>
+      <div id="tools">
+        <label><input type="checkbox" id="detail" checked /> Adaptive detail</label>
+        <label
+          >Ink<select id="ink">
+            <option value="prism">Prism</option>
+            <option value="uv">UV spectrum</option>
+            <option value="model">Model color</option>
+            <option value="copper">Copper &amp; blue</option>
+          </select></label
+        >
+        <div id="motion" hidden>
+          <select id="clip" aria-label="Animation clip"></select>
+          <button id="animate">Play</button>
+        </div>
+        <label
+          >Morph to
+          <select id="target">
+            <option value="">Off</option>
+          </select></label
+        >
+        <div id="transition" hidden>
+          <input id="morph" type="range" value="0" min="0" max="100" step="0.1" aria-label="Morph amount" />
+          <button id="cycle">Loop</button>
+        </div>
+      </div>
+      <div id="meta">
+        <span id="status" role="status">Preparing model…</span
+        ><span>Drag to orbit · Scroll to zoom · Click to ripple · Files stay local</span>
+      </div>
+      <small id="credit"></small>
+    </footer>
+    <script type="module" src="/src/lab/main.js"></script>
+  </body>
+</html>

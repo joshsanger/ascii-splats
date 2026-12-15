@@ -1,0 +1,32 @@
+name: Bug report
+description: Report a reproducible gallery, model lab, or library bug.
+title: '[Bug]: '
+body:
+  - type: markdown
+    attributes:
+      value: For a security issue use the private channel in SECURITY.md, not this form.
+  - type: input
+    id: page
+    attributes:
+      label: Scene or page URL and revision
+      placeholder: '/?scene=night-express, commit abc1234'
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: Browser, OS, GPU, and viewport
+      placeholder: 'Chrome 140, macOS, Intel UHD 630, 1440×900 at DPR 1'
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps, expected behavior, and actual behavior
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Optional screenshot, sanitized console errors, or small model/snapshot
+      description: Attach only material you have permission to redistribute. Remove private URLs, credentials, and personal data.

@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta name="theme-color" content="#070817" />
+    <meta
+      name="description"
+      content="Seven interactive 3D Gaussian splat scenes rendered in living ASCII characters, with generative ambient sound."
+    />
+    <title>ASCII Splats — Interactive 3D ASCII Gaussian Splats</title>
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://ascii-splats.vercel.app/" />
+    <meta property="og:title" content="ASCII Splats — Interactive 3D ASCII Gaussian Splats" />
+    <meta
+      property="og:description"
+      content="Seven interactive 3D Gaussian splat scenes rendered in living ASCII characters, with generative ambient sound."
+    />
+    <meta property="og:image" content="https://ascii-splats.vercel.app/og.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="ASCII Splats — Interactive 3D ASCII Gaussian Splats" />
+    <meta
+      name="twitter:description"
+      content="Seven interactive 3D Gaussian splat scenes rendered in living ASCII characters, with generative ambient sound."
+    />
+    <meta name="twitter:image" content="https://ascii-splats.vercel.app/og.png" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <script>
+      // Choose the first paint before the scene module and worker are ready.
+      document.documentElement.dataset.entry =
+        new URLSearchParams(location.search).get('scene') || 'nightbloom';
+    </script>
+    <link rel="stylesheet" href="/src/afterglow/style.css" />
+  </head>
+  <body class="booting">
+    <div class="prelude" aria-hidden="true"></div>
+    <main>
+      <canvas
+        id="world"
+        tabindex="-1"
+        aria-label="Nightbloom, a flower unfolding among glowing pollen. Use arrow keys to orbit, plus and minus to zoom, and Enter to pulse."
+      ></canvas>
+    </main>
+    <header>
+      <h1>
+        <button id="about" aria-label="About ASCII Splats" aria-haspopup="dialog">
+          <img src="/ascii-splats.svg" alt="" width="34" height="34" />ASCII Splats
+        </button>
+      </h1>
+      <div class="buttons">
+        <button id="audio" aria-pressed="false" aria-label="Ambient sound">
+          <span class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span
+          ><span id="sound-text">Sound off</span>
+        </button>
+        <button id="full" title="Fullscreen (F)" aria-label="Fullscreen">
+          <svg viewBox="0 0 24 24">
+            <path d="M4 9V4h5m6 0h5v5m0 6v5h-5M9 20H4v-5" />
+            <path hidden d="M9 4v5H4m16 0h-5V4m0 16v-5h5M4 15h5v5" />
+          </svg>
+        </button>
+      </div>
+    </header>
+    <footer>
+      <div class="gestures">
+        <span
+          ><svg viewBox="0 0 24 24">
+            <path d="m8 6 4-4 4 4m-8 12 4 4 4-4M6 8l-4 4 4 4m12-8 4 4-4 4M2 12h20M12 2v20" /></svg
+          >Drag to orbit</span
+        >
+        <span
+          ><svg viewBox="0 0 24 24">
+            <rect x="5" y="2" width="14" height="20" rx="7" />
+            <path d="M12 6v4" /></svg
+          ><span id="zoom-hint">Scroll to zoom</span></span
+        >
+        <span
+          ><svg viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="2" fill="currentColor" />
+            <path
+              d="M8 5a8 8 0 0 0 0 14m8-14a8 8 0 0 1 0 14M5 2a12 12 0 0 0 0 20M19 2a12 12 0 0 1 0 20"
+            /></svg
+          ><span id="pulse-hint">Click to pulse</span></span
+        >
+      </div>
+      <div id="switcher" role="group" aria-label="Scenes">
+        <button id="previous" aria-label="Previous scene" title="Previous scene ([)">
+          <svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7" /></svg>
+        </button>
+        <button class="track" aria-expanded="false" aria-controls="picker" title="Choose a scene">
+          <span aria-live="polite" id="scene-name">Nightbloom</span>
+          <span id="dots" aria-hidden="true"></span>
+        </button>
+        <button id="next" aria-label="Next scene" title="Next scene (])">
+          <svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7" /></svg>
+        </button>
+      </div>
+      <div class="buttons">
+        <button id="home" title="Reset view (R)" aria-label="Reset view">
+          <svg viewBox="0 0 24 24"><path d="M3 4v6h6M3 10a9 9 0 1 1 1.8 7" /></svg>
+        </button>
+        <button id="motion" title="Pause (Space)" aria-label="Pause">
+          <svg viewBox="0 0 24 24" class="solid">
+            <path d="M6.5 4h3.7v16H6.5zm7.3 0h3.7v16h-3.7z" />
+            <path hidden d="M6 3.5v17L20 12z" />
+          </svg>
+        </button>
+        <button
+          id="tune"
+          title="Scene settings"
+          aria-label="Scene settings"
+          aria-expanded="false"
+          aria-controls="panel"
+        >
+          <svg viewBox="0 0 24 24">
+            <path d="M3 7h3m5 0h10M3 17h10m5 0h3" />
+            <circle cx="8.5" cy="7" r="2.5" />
+            <circle cx="15.5" cy="17" r="2.5" />
+          </svg>
+        </button>
+      </div>
+      <nav id="picker" hidden aria-label="Choose a scene"></nav>
+      <section id="panel" hidden aria-label="Scene settings">
+        <div>
+          <h2>Scene settings</h2>
+          <button id="reset">Reset</button>
+        </div>
+        <label
+          >ASCII mix <output for="typeMix"></output
+          ><input type="range" id="typeMix" min="0" max="100" value="100"
+        /></label>
+        <label
+          >Splat size <output for="radius"></output
+          ><input type="range" id="radius" min="45" max="155" value="100"
+        /></label>
+        <label
+          >Flow speed <output for="speed"></output
+          ><input type="range" id="speed" min="10" max="250" value="100"
+        /></label>
+        <div class="colors" aria-label="Palette" role="group">
+          Palette <button aria-label="Sunset" title="Sunset" aria-pressed="true"></button
+          ><button aria-label="Glacial" title="Glacial" aria-pressed="false"></button
+          ><button aria-label="Rose" title="Rose" aria-pressed="false"></button>
+        </div>
+      </section>
+    </footer>
+    <dialog aria-labelledby="title">
+      <button id="dismiss" aria-label="Close">
+        <svg viewBox="0 0 24 24"><path d="m5 5 14 14M19 5 5 19" /></svg>
+      </button>
+      <img src="/ascii-splats.svg" alt="" width="34" height="34" />
+      <h2 id="title">ASCII Splats</h2>
+      <p>
+        <span id="description"></span>, built from <span id="count"></span> Gaussian splats. Each splat
+        carries a tiny character that moves with it in 3D.
+      </p>
+      <p>
+        Zoom in to see the lettering, or turn down ASCII mix to reveal the soft shapes underneath. Turn on
+        sound to hear each scene’s score, then tap anywhere to play a note.
+      </p>
+      <small
+        >Arrow keys to orbit · + / − to zoom · Enter to pulse<br />Space to pause · R to recenter · F for
+        fullscreen<br />[ and ] to change scenes</small
+      >
+    </dialog>
+    <script type="module" src="/src/afterglow/main.js"></script>
+  </body>
+</html>
