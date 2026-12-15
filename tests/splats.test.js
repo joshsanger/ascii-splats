@@ -7,10 +7,17 @@ import { fromFile, fromMesh, fromSDF } from '../app/engine/public/lab/convert.js
 import { poseAt, pairFields, morphInto } from '../app/engine/public/lab/motion.js';
 import { depthBuckets } from '../app/engine/public/lab/orbit.js';
 import { swimCycle } from '../app/engine/public/lab/swim.js';
+import manifest from '../package.json' with { type: 'json' };
+import { Splats } from '../src/ascii-splats.js';
 
 const sphere = (x, y, z) => Math.hypot(x, y, z) - 0.7;
 const example = async (name) =>
   new File([await readFile(new URL(`../public/models/${name}.glb`, import.meta.url))], `${name}.glb`);
+
+test('the browser API exposes the package version', () => {
+  assert.match(Splats.version, /^\d+\.\d+\.\d+$/);
+  assert.equal(Splats.version, manifest.version);
+});
 
 test('bundled sculptures and fish contain the expected geometry', async () => {
   for (const [name, faces] of [

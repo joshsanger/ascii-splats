@@ -69,7 +69,9 @@ Drag to orbit (full turns on the train, a bounded arc on the timber), scroll or 
 
 ![The Utah teapot in one camera: original mesh on the left, 36,000 ASCII splats on the right](docs/teapot.webp)
 
-`npm run build:lib` bundles the browser API, Three.js loaders, Surface Nets, shaders and dependency notices into `lib/ascii-splats.js`. Save the example below as `example.html` next to the `lib/` directory and serve both over HTTP with any static server (for example, `python3 -m http.server 8000 --bind 127.0.0.1`, then open `http://127.0.0.1:8000/example.html`). No Vite runtime, server API or model downloads are needed. The library is not published to npm.
+Download `ascii-splats.js` from the [latest GitHub release](https://github.com/joshsanger/ascii-splats/releases/latest) and save it as `lib/ascii-splats.js`, or run `npm run build:lib` to build it from source. The bundle includes the browser API, Three.js loaders, Surface Nets, shaders and license notices. Check the build version at `ASCII.Splats.version`. The library is not published to npm.
+
+Save the example below as `example.html` next to the `lib/` directory and serve both over HTTP with any static server (for example, `python3 -m http.server 8000 --bind 127.0.0.1`, then open `http://127.0.0.1:8000/example.html`). No Vite runtime, server API or model downloads are needed.
 
 ```html
 <!doctype html>
